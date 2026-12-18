@@ -183,7 +183,10 @@ def generate_commit_message(repo_root: Path, staged_changes: list[FileChange]) -
         return "feat: improve homepage layout and responsive navigation"
 
     if "app.js" in basenames:
-        if "readermodal" in diff_text or "writer" in diff_text or "dark" in diff_text:
+        has_reader = "reader-modal" in diff_text or "openreader" in diff_text
+        has_writer = "writer-modal" in diff_text or "publish" in diff_text
+        has_dark = 'data-theme="dark"' in diff_text or "theme-toggle" in diff_text
+        if has_reader or has_writer or has_dark:
             return "feat: add article reader, story writer, and dark mode"
         if "search" in diff_text or "category" in diff_text or "articles" in diff_text:
             return "feat: add interactive article feed, categories, and search"

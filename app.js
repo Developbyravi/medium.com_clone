@@ -161,13 +161,25 @@
     const CATEGORIES = ["For you", "Technology", "Programming", "Design", "AI", "Productivity", "Bookmarks"];
     const STORAGE_BOOKMARKS = "medium_clone_bookmarks_v1";
     const STORAGE_CLAPS = "medium_clone_claps_v1";
+    const STORAGE_USER_ARTICLES = "medium_clone_user_articles_v1";
+    const STORAGE_THEME = "medium_clone_theme_v1";
+
+    const CATEGORY_COLORS = {
+        Technology: "#1e3a34",
+        Programming: "#2c2f3f",
+        Design: "#4a2c40",
+        AI: "#43302b",
+        Productivity: "#1e293b",
+    };
 
     const state = {
-        articles: DEFAULT_ARTICLES,
+        userArticles: loadJsonArray(STORAGE_USER_ARTICLES),
         activeCategory: "For you",
         searchQuery: "",
         bookmarks: loadJsonSet(STORAGE_BOOKMARKS),
         claps: loadJsonObject(STORAGE_CLAPS),
+        activeReaderId: null,
+        theme: resolveInitialTheme(),
     };
 
     const dom = {
@@ -182,16 +194,46 @@
         emptyResetBtn: document.getElementById("empty-reset-btn"),
         sidebarTopics: document.getElementById("sidebar-topics"),
         staffPicks: document.getElementById("staff-picks"),
+        themeToggleBtn: document.getElementById("theme-toggle-btn"),
+        mobileThemeBtn: document.getElementById("mobile-theme-btn"),
+        mobileMenu: document.getElementById("mobile-menu"),
+        readerModal: document.getElementById("reader-modal"),
+        readerScrollBody: document.getElementById("reader-scroll-body"),
+        readerProgressBar: document.getElementById("reader-progress-bar"),
+        readerCategory: document.getElementById("reader-category"),
+        readerTitle: document.getElementById("reader-title"),
+        readerSubtitle: document.getElementById("reader-subtitle"),
+        readerMeta: document.getElementById("reader-meta"),
+        readerBody: document.getElementById("reader-body"),
+        readerClapBtn: document.getElementById("reader-clap-btn"),
+        readerBookmarkBtn: document.getElementById("reader-bookmark-btn"),
+        closeReaderBtn: document.getElementById("close-reader-btn"),
+        writerModal: document.getElementById("writer-modal"),
+        writerForm: document.getElementById("writer-form"),
+        openWriterBtn: document.getElementById("open-writer-btn"),
+        mobileWriterBtn: document.getElementById("mobile-writer-btn"),
+        heroWriterBtn: document.getElementById("hero-writer-btn"),
+        closeWriterBtn: document.getElementById("close-writer-btn"),
+        cancelWriterBtn: document.getElementById("cancel-writer-btn"),
+        storyTitleInput: document.getElementById("story-title-input"),
+        storySubtitleInput: document.getElementById("story-subtitle-input"),
+        storyAuthorInput: document.getElementById("story-author-input"),
+        storyCategoryInput: document.getElementById("story-category-input"),
+        storyBodyInput: document.getElementById("story-body-input"),
     };
 
-    function loadJsonSet(key) {
+    function loadJsonArray(key) {
         try {
             const raw = localStorage.getItem(key);
             const parsed = raw ? JSON.parse(raw) : [];
-            return new Set(Array.isArray(parsed) ? parsed : []);
+            return Array.isArray(parsed) ? parsed : [];
         } catch {
-            return new Set();
+            return [];
         }
+    }
+
+    function loadJsonSet(key) {
+        return new Set(loadJsonArray(key));
     }
 
     function loadJsonObject(key) {
@@ -204,25 +246,73 @@
         }
     }
 
-    function saveBookmarks() {
+    function persistValue(key, value) {
         try {
-            localStorage.setItem(STORAGE_BOOKMARKS, JSON.stringify([...state.bookmarks]));
+            localStorage.setItem(key, JSON.stringify(value));
         } catch {
-            // Ignore storage quota issues in restricted browsing modes
+            // Ignore storage quota issues in restricted modes
         }
     }
 
-    function saveClaps() {
+    function resolveInitialTheme() {
         try {
-            localStorage.setItem(STORAGE_CLAPS, JSON.stringify(state.claps));
+            const saved = localStorage.getItem(STORAGE_THEME);
+            if (saved === "dark" || saved === "light") {
+                return saved;
+            }
         } catch {
-            // Ignore storage quota issues
+            // Ignore storage access errors
         }
+        return window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+
+    function applyTheme(theme) {
+        state.theme = theme;
+        if (theme === "dark") {
+            document.documentElement.setAttribute("data-theme", "dark");
+        } else {
+            document.documentElement.removeAttribute("data-theme");
+        }
+        const isDark = theme === "dark";
+        dom.themeToggleBtn.textContent = isDark ? "Light mode" : "Dark mode";
+        dom.themeToggleBtn.setAttribute("aria-pressed", String(isDark));
+        dom.mobileThemeBtn.textContent = isDark ? "Switch to light mode" : "Switch to dark mode";
+        try {
+            localStorage.setItem(STORAGE_THEME, theme);
+        } catch {
+            // Ignore storage access errors
+        }
+    }
+
+    function toggleTheme() {
+        applyTheme(state.theme === "dark" ? "light" : "dark");
+    }
+
+    function getAllArticles() {
+        return [...state.userArticles, ...DEFAULT_ARTICLES];
+    }
+
+    function findArticleById(id) {
+        return getAllArticles().find((article) => article.id === id) || null;
     }
 
     function getClapCount(article) {
         const extra = Number(state.claps[article.id] || 0);
         return article.claps + extra;
+    }
+
+    function incrementClap(articleId) {
+        state.claps[articleId] = Number(state.claps[articleId] || 0) + 1;
+        persistValue(STORAGE_CLAPS, state.claps);
+    }
+
+    function toggleBookmark(articleId) {
+        if (state.bookmarks.has(articleId)) {
+            state.bookmarks.delete(articleId);
+        } else {
+            state.bookmarks.add(articleId);
+        }
+        persistValue(STORAGE_BOOKMARKS, [...state.bookmarks]);
     }
 
     function createAvatar(article) {
@@ -235,7 +325,7 @@
 
     function getFilteredArticles() {
         const query = state.searchQuery.trim().toLowerCase();
-        return state.articles.filter((article) => {
+        return getAllArticles().filter((article) => {
             if (state.activeCategory === "Bookmarks" && !state.bookmarks.has(article.id)) {
                 return false;
             }
@@ -262,21 +352,152 @@
         });
     }
 
+    function openReader(articleId) {
+        const article = findArticleById(articleId);
+        if (!article) {
+            return;
+        }
+        state.activeReaderId = article.id;
+        dom.readerCategory.textContent = article.category;
+        dom.readerTitle.textContent = article.title;
+        dom.readerSubtitle.textContent = article.subtitle;
+
+        dom.readerMeta.replaceChildren();
+        dom.readerMeta.append(createAvatar(article));
+        const metaText = document.createElement("span");
+        metaText.textContent = `${article.author} in ${article.publication} · ${article.date} · ${article.readTime}`;
+        dom.readerMeta.append(metaText);
+
+        dom.readerBody.replaceChildren();
+        article.paragraphs.forEach((paragraph) => {
+            const p = document.createElement("p");
+            p.textContent = paragraph;
+            dom.readerBody.append(p);
+        });
+
+        syncReaderActions(article);
+        dom.readerProgressBar.style.width = "0%";
+        dom.readerScrollBody.scrollTop = 0;
+        dom.readerModal.hidden = false;
+        document.body.classList.add("modal-open");
+        dom.closeReaderBtn.focus();
+    }
+
+    function syncReaderActions(article) {
+        const userClapped = Boolean(state.claps[article.id]);
+        dom.readerClapBtn.className = `icon-action-btn${userClapped ? " active" : ""}`;
+        dom.readerClapBtn.textContent = `👏 ${getClapCount(article)} claps`;
+
+        const isSaved = state.bookmarks.has(article.id);
+        dom.readerBookmarkBtn.className = `icon-action-btn${isSaved ? " active" : ""}`;
+        dom.readerBookmarkBtn.textContent = isSaved ? "Saved to bookmarks" : "Save story";
+    }
+
+    function closeReader() {
+        dom.readerModal.hidden = true;
+        state.activeReaderId = null;
+        if (dom.writerModal.hidden) {
+            document.body.classList.remove("modal-open");
+        }
+    }
+
+    function openWriter() {
+        if (dom.mobileMenu) {
+            dom.mobileMenu.open = false;
+        }
+        dom.writerModal.hidden = false;
+        document.body.classList.add("modal-open");
+        dom.storyTitleInput.focus();
+    }
+
+    function closeWriter() {
+        dom.writerModal.hidden = true;
+        if (dom.readerModal.hidden) {
+            document.body.classList.remove("modal-open");
+        }
+    }
+
+    function computeInitials(name) {
+        const parts = name.trim().split(/\s+/).filter(Boolean);
+        if (parts.length === 0) {
+            return "ME";
+        }
+        if (parts.length === 1) {
+            return parts[0].slice(0, 2).toUpperCase();
+        }
+        return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+
+    function handlePublishStory(event) {
+        event.preventDefault();
+        const title = dom.storyTitleInput.value.trim();
+        const subtitle = dom.storySubtitleInput.value.trim();
+        const author = dom.storyAuthorInput.value.trim() || "Developbyravi";
+        const category = dom.storyCategoryInput.value;
+        const bodyRaw = dom.storyBodyInput.value.trim();
+
+        if (!title || !subtitle || !bodyRaw) {
+            return;
+        }
+
+        const paragraphs = bodyRaw
+            .split(/\n\s*\n/)
+            .map((p) => p.trim())
+            .filter(Boolean);
+        const wordCount = bodyRaw.split(/\s+/).filter(Boolean).length;
+        const readMinutes = Math.max(1, Math.ceil(wordCount / 200));
+
+        const newArticle = {
+            id: `user-story-${Date.now()}`,
+            title,
+            subtitle,
+            author,
+            initials: computeInitials(author),
+            avatarColor: "#1a8917",
+            publication: "Community Drafts",
+            category,
+            date: "Just now",
+            readTime: `${readMinutes} min read`,
+            claps: 1,
+            trendingRank: null,
+            staffPick: false,
+            isUserStory: true,
+            thumbColor: CATEGORY_COLORS[category] || "#1e3a34",
+            thumbLabel: category.slice(0, 6),
+            paragraphs: paragraphs.length > 0 ? paragraphs : [bodyRaw],
+        };
+
+        state.userArticles.unshift(newArticle);
+        persistValue(STORAGE_USER_ARTICLES, state.userArticles);
+
+        dom.writerForm.reset();
+        dom.storyAuthorInput.value = author;
+        closeWriter();
+
+        state.activeCategory = "For you";
+        state.searchQuery = "";
+        dom.searchInput.value = "";
+        syncClearButton();
+        renderAll();
+        document.getElementById("stories")?.scrollIntoView({ behavior: "smooth" });
+    }
+
+    function deleteUserStory(articleId) {
+        state.userArticles = state.userArticles.filter((item) => item.id !== articleId);
+        state.bookmarks.delete(articleId);
+        persistValue(STORAGE_USER_ARTICLES, state.userArticles);
+        persistValue(STORAGE_BOOKMARKS, [...state.bookmarks]);
+        renderAll();
+    }
+
     function renderTrending() {
         dom.trendingGrid.replaceChildren();
-        const trending = state.articles.filter((item) => item.trendingRank);
+        const trending = DEFAULT_ARTICLES.filter((item) => item.trendingRank);
         trending.forEach((article) => {
             const card = document.createElement("button");
             card.type = "button";
             card.className = "trending-card";
-            card.addEventListener("click", () => {
-                state.activeCategory = article.category;
-                state.searchQuery = "";
-                dom.searchInput.value = "";
-                syncClearButton();
-                renderAll();
-                document.getElementById("stories")?.scrollIntoView({ behavior: "smooth" });
-            });
+            card.addEventListener("click", () => openReader(article.id));
 
             const rank = document.createElement("span");
             rank.className = "trending-rank";
@@ -347,18 +568,12 @@
 
     function renderStaffPicks() {
         dom.staffPicks.replaceChildren();
-        const picks = state.articles.filter((article) => article.staffPick);
+        const picks = DEFAULT_ARTICLES.filter((article) => article.staffPick);
         picks.forEach((article) => {
             const item = document.createElement("button");
             item.type = "button";
             item.className = "staff-pick-item";
-            item.addEventListener("click", () => {
-                state.searchQuery = article.title;
-                state.activeCategory = "For you";
-                dom.searchInput.value = article.title;
-                syncClearButton();
-                renderAll();
-            });
+            item.addEventListener("click", () => openReader(article.id));
 
             const author = document.createElement("p");
             author.className = "staff-pick-author";
@@ -411,9 +626,15 @@
 
             authorRow.append(authorName, pubSpan);
 
+            const titleBtn = document.createElement("button");
+            titleBtn.type = "button";
+            titleBtn.className = "article-title-btn";
+            titleBtn.addEventListener("click", () => openReader(article.id));
+
             const title = document.createElement("h3");
             title.className = "article-title";
             title.textContent = article.title;
+            titleBtn.append(title);
 
             const excerpt = document.createElement("p");
             excerpt.className = "article-excerpt";
@@ -449,8 +670,7 @@
             clapBtn.setAttribute("aria-label", `Clap for ${article.title}`);
             clapBtn.textContent = `👏 ${getClapCount(article)}`;
             clapBtn.addEventListener("click", () => {
-                state.claps[article.id] = Number(state.claps[article.id] || 0) + 1;
-                saveClaps();
+                incrementClap(article.id);
                 renderFeed();
             });
 
@@ -461,23 +681,31 @@
             bookmarkBtn.setAttribute("aria-pressed", String(isSaved));
             bookmarkBtn.textContent = isSaved ? "Saved" : "Save";
             bookmarkBtn.addEventListener("click", () => {
-                if (state.bookmarks.has(article.id)) {
-                    state.bookmarks.delete(article.id);
-                } else {
-                    state.bookmarks.add(article.id);
-                }
-                saveBookmarks();
+                toggleBookmark(article.id);
                 renderCategories();
                 renderFeed();
             });
 
             actions.append(clapBtn, bookmarkBtn);
-            footer.append(meta, actions);
-            content.append(authorRow, title, excerpt, footer);
 
-            const thumb = document.createElement("div");
+            if (article.isUserStory) {
+                const deleteBtn = document.createElement("button");
+                deleteBtn.type = "button";
+                deleteBtn.className = "icon-action-btn danger";
+                deleteBtn.textContent = "Delete";
+                deleteBtn.addEventListener("click", () => deleteUserStory(article.id));
+                actions.append(deleteBtn);
+            }
+
+            footer.append(meta, actions);
+            content.append(authorRow, titleBtn, excerpt, footer);
+
+            const thumb = document.createElement("button");
+            thumb.type = "button";
             thumb.className = "article-thumb";
             thumb.style.backgroundColor = article.thumbColor;
+            thumb.setAttribute("aria-label", `Read ${article.title}`);
+            thumb.addEventListener("click", () => openReader(article.id));
 
             const thumbTopic = document.createElement("span");
             thumbTopic.textContent = article.category;
@@ -529,5 +757,75 @@
     dom.resetFiltersBtn.addEventListener("click", resetAllFilters);
     dom.emptyResetBtn.addEventListener("click", resetAllFilters);
 
+    dom.themeToggleBtn.addEventListener("click", toggleTheme);
+    dom.mobileThemeBtn.addEventListener("click", () => {
+        toggleTheme();
+        if (dom.mobileMenu) {
+            dom.mobileMenu.open = false;
+        }
+    });
+
+    dom.closeReaderBtn.addEventListener("click", closeReader);
+    dom.readerModal.addEventListener("click", (event) => {
+        if (event.target === dom.readerModal) {
+            closeReader();
+        }
+    });
+
+    dom.readerScrollBody.addEventListener("scroll", () => {
+        const el = dom.readerScrollBody;
+        const maxScroll = el.scrollHeight - el.clientHeight;
+        const ratio = maxScroll > 0 ? (el.scrollTop / maxScroll) * 100 : 100;
+        dom.readerProgressBar.style.width = `${Math.min(100, Math.max(0, ratio))}%`;
+    });
+
+    dom.readerClapBtn.addEventListener("click", () => {
+        if (!state.activeReaderId) {
+            return;
+        }
+        incrementClap(state.activeReaderId);
+        const article = findArticleById(state.activeReaderId);
+        if (article) {
+            syncReaderActions(article);
+            renderFeed();
+        }
+    });
+
+    dom.readerBookmarkBtn.addEventListener("click", () => {
+        if (!state.activeReaderId) {
+            return;
+        }
+        toggleBookmark(state.activeReaderId);
+        const article = findArticleById(state.activeReaderId);
+        if (article) {
+            syncReaderActions(article);
+            renderCategories();
+            renderFeed();
+        }
+    });
+
+    dom.openWriterBtn.addEventListener("click", openWriter);
+    dom.mobileWriterBtn.addEventListener("click", openWriter);
+    dom.heroWriterBtn.addEventListener("click", openWriter);
+    dom.closeWriterBtn.addEventListener("click", closeWriter);
+    dom.cancelWriterBtn.addEventListener("click", closeWriter);
+    dom.writerModal.addEventListener("click", (event) => {
+        if (event.target === dom.writerModal) {
+            closeWriter();
+        }
+    });
+    dom.writerForm.addEventListener("submit", handlePublishStory);
+
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+            if (!dom.readerModal.hidden) {
+                closeReader();
+            } else if (!dom.writerModal.hidden) {
+                closeWriter();
+            }
+        }
+    });
+
+    applyTheme(state.theme);
     renderAll();
 })();
