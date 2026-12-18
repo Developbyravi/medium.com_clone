@@ -1,1 +1,5 @@
-data here 
+Project: Medium Clone
+Developer: Developbyravi
+Technology: HTML, CSS
+Milestone: Initial repository setup
+Status: Development in progress
