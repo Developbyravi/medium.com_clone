@@ -15,29 +15,44 @@
 <body>
     <header class="site-header">
         <div class="container navbar">
-            <a href="#top" class="logo" aria-label="Medium Home">
-                <svg class="logo-mark" viewBox="0 0 1044 593" aria-hidden="true" focusable="false">
-                    <path d="M588.67 296.36c0 163.67-131.78 296.35-294.33 296.35S0 460 0 296.36 131.78 0 294.34 0s294.33 132.69 294.33 296.36M911.56 296.36c0 154.06-65.89 279-147.17 279s-147.17-124.94-147.17-279 65.88-279 147.16-279 147.17 124.9 147.17 279M1043.63 296.36c0 138-23.17 249.94-51.76 249.94s-51.75-111.91-51.75-249.94 23.17-249.94 51.75-249.94 51.76 111.9 51.76 249.94" fill="currentColor" />
-                </svg>
-                <span>Medium</span>
-            </a>
+            <div class="nav-left">
+                <a href="#top" class="logo" aria-label="Medium Home">
+                    <svg class="logo-mark" viewBox="0 0 1044 593" aria-hidden="true" focusable="false">
+                        <path d="M588.67 296.36c0 163.67-131.78 296.35-294.33 296.35S0 460 0 296.36 131.78 0 294.34 0s294.33 132.69 294.33 296.36M911.56 296.36c0 154.06-65.89 279-147.17 279s-147.17-124.94-147.17-279 65.88-279 147.16-279 147.17 124.9 147.17 279M1043.63 296.36c0 138-23.17 249.94-51.76 249.94s-51.75-111.91-51.75-249.94 23.17-249.94 51.75-249.94 51.76 111.9 51.76 249.94" fill="currentColor" />
+                    </svg>
+                    <span>Medium</span>
+                </a>
+
+                <div class="search-box" role="search">
+                    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <circle cx="11" cy="11" r="7" />
+                        <path d="m20 20-3.5-3.5" stroke-linecap="round" />
+                    </svg>
+                    <input
+                        id="search-input"
+                        type="search"
+                        placeholder="Search stories, authors, topics..."
+                        aria-label="Search stories, authors, or topics"
+                        autocomplete="off"
+                    >
+                    <button id="clear-search-btn" class="clear-search-btn" type="button" aria-label="Clear search" hidden>&times;</button>
+                </div>
+            </div>
 
             <nav class="nav-links" aria-label="Primary Navigation">
-                <a href="#our-story" class="nav-item">Our story</a>
-                <a href="#membership" class="nav-item">Membership</a>
+                <a href="#trending" class="nav-item">Trending</a>
                 <a href="#stories" class="nav-item">Stories</a>
-                <a href="#footer-links" class="nav-item">About</a>
-                <a href="#get-started" class="btn btn-primary">Get started</a>
+                <a href="#discover" class="nav-item">Topics</a>
+                <a href="#stories" class="btn btn-primary">Start reading</a>
             </nav>
 
             <details class="mobile-menu">
                 <summary class="mobile-menu-toggle" aria-label="Toggle navigation menu">Menu</summary>
                 <div class="mobile-menu-drawer">
-                    <a href="#our-story" class="nav-item">Our story</a>
-                    <a href="#membership" class="nav-item">Membership</a>
+                    <a href="#trending" class="nav-item">Trending</a>
                     <a href="#stories" class="nav-item">Stories</a>
-                    <a href="#footer-links" class="nav-item">About</a>
-                    <a href="#get-started" class="btn btn-primary">Get started</a>
+                    <a href="#discover" class="nav-item">Topics</a>
+                    <a href="#stories" class="btn btn-primary">Start reading</a>
                 </div>
             </details>
         </div>
@@ -78,13 +93,58 @@
             </div>
         </section>
 
-        <section id="stories" class="stories-intro container">
-            <div class="section-header" id="our-story">
-                <span class="eyebrow">Editorial Platform</span>
-                <h2>Thoughtful writing on technology, design, and craft</h2>
-                <p id="membership">
-                    Discover independent voices, deep-dive tutorials, and fresh perspectives curated for curious readers.
-                </p>
+        <!-- Trending Section -->
+        <section id="trending" class="trending-section" aria-labelledby="trending-heading">
+            <div class="container">
+                <div class="trending-header">
+                    <span class="trending-badge" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 17l6-6 4 4 8-8" stroke-linecap="round" stroke-linejoin="round" />
+                            <path d="M15 7h6v6" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </span>
+                    <h2 id="trending-heading">Trending on Medium</h2>
+                </div>
+                <div id="trending-grid" class="trending-grid"></div>
+            </div>
+        </section>
+
+        <!-- Main Editorial Feed & Sidebar -->
+        <section id="stories" class="feed-section container" aria-label="Stories Feed">
+            <div class="feed-layout">
+                <div class="feed-main">
+                    <div class="category-bar" id="category-bar" role="tablist" aria-label="Article categories"></div>
+
+                    <div class="feed-status-row">
+                        <p id="feed-summary" class="feed-summary"></p>
+                        <button id="reset-filters-btn" class="reset-link" type="button" hidden>Reset filters</button>
+                    </div>
+
+                    <div id="article-feed" class="article-feed"></div>
+                    <div id="empty-feed" class="empty-feed" hidden>
+                        <h3>No matching stories found</h3>
+                        <p>Try another keyword or clear your active topic filter to browse all articles.</p>
+                        <button id="empty-reset-btn" class="btn btn-primary" type="button">Show all stories</button>
+                    </div>
+                </div>
+
+                <aside id="discover" class="feed-sidebar" aria-label="Discover topics and staff picks">
+                    <div class="sidebar-block">
+                        <h3 class="sidebar-title">Discover more of what matters to you</h3>
+                        <div id="sidebar-topics" class="topic-cloud"></div>
+                    </div>
+
+                    <div class="sidebar-block">
+                        <h3 class="sidebar-title">Staff Picks</h3>
+                        <div id="staff-picks" class="staff-picks-list"></div>
+                    </div>
+
+                    <div class="sidebar-callout">
+                        <span class="eyebrow">Reading List</span>
+                        <h4>Save stories for later</h4>
+                        <p>Bookmark any article to build your personal reading queue — stored right in your browser.</p>
+                    </div>
+                </aside>
             </div>
         </section>
     </main>
@@ -94,17 +154,19 @@
             <ul class="footer-list">
                 <li><a href="#top">Help</a></li>
                 <li><a href="#top">Status</a></li>
-                <li><a href="#our-story">About</a></li>
+                <li><a href="#trending">About</a></li>
                 <li><a href="#top">Careers</a></li>
                 <li><a href="#top">Press</a></li>
                 <li><a href="#stories">Blog</a></li>
                 <li><a href="#top">Privacy</a></li>
                 <li><a href="#top">Terms</a></li>
                 <li><a href="#top">Text to speech</a></li>
-                <li><a href="#membership">Teams</a></li>
+                <li><a href="#discover">Teams</a></li>
             </ul>
         </div>
     </footer>
+
+    <script src="app.js" defer></script>
 </body>
 
 </html>
