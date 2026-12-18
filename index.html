@@ -4,55 +4,107 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Medium.com</title>
+    <meta name="description" content="Medium Clone — A place to read, write, and deepen your understanding.">
+    <title>Medium: Read and write stories.</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="Style.css">
 </head>
 
 <body>
-    <header>
-        <nav class="navbar">
-            <div class="logo">Medium</div>
-            <div class="login">
-                <div class="navbaritems">Our Story</div>
-                <div class="navbaritems">Membership</div>
-                <div class="navbaritems">Write</div>
-                <div class="navbaritems">Sign in</div>
-                <div class="navbaritems "><button class="btn">Get Started</button></div>
-            </div>      
-          </nav>
-    </header>
-    <div class="line"></div>
+    <header class="site-header">
+        <div class="container navbar">
+            <a href="#top" class="logo" aria-label="Medium Home">
+                <svg class="logo-mark" viewBox="0 0 1044 593" aria-hidden="true" focusable="false">
+                    <path d="M588.67 296.36c0 163.67-131.78 296.35-294.33 296.35S0 460 0 296.36 131.78 0 294.34 0s294.33 132.69 294.33 296.36M911.56 296.36c0 154.06-65.89 279-147.17 279s-147.17-124.94-147.17-279 65.88-279 147.16-279 147.17 124.9 147.17 279M1043.63 296.36c0 138-23.17 249.94-51.76 249.94s-51.75-111.91-51.75-249.94 23.17-249.94 51.75-249.94 51.76 111.9 51.76 249.94" fill="currentColor" />
+                </svg>
+                <span>Medium</span>
+            </a>
 
+            <nav class="nav-links" aria-label="Primary Navigation">
+                <a href="#our-story" class="nav-item">Our story</a>
+                <a href="#membership" class="nav-item">Membership</a>
+                <a href="#stories" class="nav-item">Stories</a>
+                <a href="#footer-links" class="nav-item">About</a>
+                <a href="#get-started" class="btn btn-primary">Get started</a>
+            </nav>
 
-
-    <main>
-            <div class="rightcontent">
-            <h1 class="heading">Human <br>
-                stories & ideas</h1>
-        <p class="heading2">A place to read, write, and deepen your understanding</p>
-        <button class="btn2">Start reading</button>
-    </div>
-        <img class="img" src="assest/images/4_SdjkdS98aKH76I8eD0_qjw.webp" alt="bc img">
-
+            <details class="mobile-menu">
+                <summary class="mobile-menu-toggle" aria-label="Toggle navigation menu">Menu</summary>
+                <div class="mobile-menu-drawer">
+                    <a href="#our-story" class="nav-item">Our story</a>
+                    <a href="#membership" class="nav-item">Membership</a>
+                    <a href="#stories" class="nav-item">Stories</a>
+                    <a href="#footer-links" class="nav-item">About</a>
+                    <a href="#get-started" class="btn btn-primary">Get started</a>
+                </div>
+            </details>
         </div>
+    </header>
+
+    <main id="top">
+        <section class="hero" aria-labelledby="hero-heading">
+            <div class="container hero-grid">
+                <div class="hero-content">
+                    <h1 id="hero-heading" class="hero-title">
+                        Human<br>stories &amp; ideas
+                    </h1>
+                    <p class="hero-subtitle">
+                        A place to read, write, and deepen your understanding
+                    </p>
+                    <div class="hero-actions" id="get-started">
+                        <a href="#stories" class="btn btn-hero">Start reading</a>
+                    </div>
+                </div>
+
+                <div class="hero-illustration" aria-hidden="true">
+                    <svg class="hero-svg" viewBox="0 0 460 440" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="28" y="32" width="404" height="376" rx="28" fill="#EFEAD8" stroke="#242424" stroke-width="2" />
+                        <circle cx="318" cy="136" r="78" fill="#1A8917" stroke="#242424" stroke-width="2" />
+                        <path d="M268 136C268 108.386 290.386 86 318 86V186C290.386 186 268 163.614 268 136Z" fill="#FFC017" stroke="#242424" stroke-width="2" />
+                        <rect x="64" y="88" width="166" height="196" rx="14" fill="#FFFFFF" stroke="#242424" stroke-width="2" />
+                        <line x1="88" y1="128" x2="206" y2="128" stroke="#242424" stroke-width="3" stroke-linecap="round" />
+                        <line x1="88" y1="154" x2="190" y2="154" stroke="#6B6B6B" stroke-width="2.5" stroke-linecap="round" />
+                        <line x1="88" y1="176" x2="176" y2="176" stroke="#6B6B6B" stroke-width="2.5" stroke-linecap="round" />
+                        <line x1="88" y1="198" x2="196" y2="198" stroke="#6B6B6B" stroke-width="2.5" stroke-linecap="round" />
+                        <rect x="88" y="226" width="74" height="28" rx="14" fill="#1A8917" />
+                        <circle cx="330" cy="306" r="56" fill="#242424" />
+                        <path d="M330 270L338 296L364 304L338 312L330 338L322 312L296 304L322 296L330 270Z" fill="#F7F4ED" />
+                        <circle cx="144" cy="336" r="34" fill="#FFC017" stroke="#242424" stroke-width="2" />
+                        <path d="M188 336H256" stroke="#242424" stroke-width="2" stroke-dasharray="6 6" />
+                    </svg>
+                </div>
+            </div>
+        </section>
+
+        <section id="stories" class="stories-intro container">
+            <div class="section-header" id="our-story">
+                <span class="eyebrow">Editorial Platform</span>
+                <h2>Thoughtful writing on technology, design, and craft</h2>
+                <p id="membership">
+                    Discover independent voices, deep-dive tutorials, and fresh perspectives curated for curious readers.
+                </p>
+            </div>
+        </section>
     </main>
+
+    <footer class="site-footer" id="footer-links">
+        <div class="container">
+            <ul class="footer-list">
+                <li><a href="#top">Help</a></li>
+                <li><a href="#top">Status</a></li>
+                <li><a href="#our-story">About</a></li>
+                <li><a href="#top">Careers</a></li>
+                <li><a href="#top">Press</a></li>
+                <li><a href="#stories">Blog</a></li>
+                <li><a href="#top">Privacy</a></li>
+                <li><a href="#top">Terms</a></li>
+                <li><a href="#top">Text to speech</a></li>
+                <li><a href="#membership">Teams</a></li>
+            </ul>
+        </div>
+    </footer>
 </body>
-<div class="line"></div>
-<footer>
-    <div class="footer">
-        <ul class="end">
-        <li>Help</li>
-        <li>Status</li>
-        <li>About</li>
-        <li>careers</li>
-        <li>Press</li>
-        <li>Blog</li>
-        <li>Privacy</li>
-        <li>terms</li>
-        <li>Text to speech</li>
-        <li>Teams</li>
-        </ul>
-    </div>
-</footer>
 
 </html>
